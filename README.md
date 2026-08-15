@@ -26,4 +26,12 @@ npm run build
 - `npm run test:e2e`: 실제 브라우저 완주, 320px 반응형, 새로고침 초기화, 접근성을 검사합니다.
 - `npm run build`: Sites 배포용 결과를 만듭니다.
 
+## GitHub Pages
+
+정적 학습 화면은 다음 주소에서 공개됩니다.
+
+<https://wbmaker2.github.io/classification-criteria-flipper/>
+
+Pages 배포용 로컬 빌드는 `npm run build:pages`로 확인할 수 있습니다.
+
 기획 범위와 교육과정 연결은 [MVP 구현 계획](./2026-07-17-classification-criteria-flipper-mvp.md), 수동 확인 항목은 [QA 체크리스트](./docs/qa-checklist.md)를 참고하세요.
