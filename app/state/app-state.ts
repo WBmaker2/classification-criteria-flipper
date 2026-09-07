@@ -55,5 +55,6 @@ export type AppAction =
   | { type: "ANSWER_COUNT"; count: number }
   | { type: "FOCUS_OBJECT"; objectId: string }
   | { type: "OPEN_RESULT" }
+  | { type: "BACK_TO_COMPARE" }
   | { type: "ANSWER_CONCLUSION"; correct: boolean }
   | { type: "RESET" };

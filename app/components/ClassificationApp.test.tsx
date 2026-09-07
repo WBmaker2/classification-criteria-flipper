@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ClassificationApp } from "./ClassificationApp";
@@ -75,6 +75,15 @@ describe("ClassificationApp", () => {
     await user.click(screen.getByRole("button", { name: "결과 말하기" }));
     await user.click(
       screen.getByRole("button", {
+        name: "기준이 바뀌면 사물의 모양도 바뀌어요.",
+      }),
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("두 기준에서 들어간 무리를 다시 살펴보세요");
+    await user.click(screen.getByRole("button", { name: "비교판으로 돌아가기" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "두 기준을 나란히 비교해요" })).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "결과 말하기" }));
+    await user.click(
+      screen.getByRole("button", {
         name: "기준이 바뀌면 같은 사물도 다른 무리에 들어갈 수 있어요.",
       }),
     );
@@ -104,6 +113,10 @@ describe("ClassificationApp", () => {
     await user.click(screen.getByRole("button", { name: "업데이트 내역" }));
     expect(screen.getByRole("dialog", { name: "업데이트 내역" })).toBeInTheDocument();
     expect(screen.getByText("2026년 7월 17일")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "업데이트 내역" })).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "업데이트 내역" }));
     await user.click(screen.getByRole("button", { name: "업데이트 내역 닫기" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

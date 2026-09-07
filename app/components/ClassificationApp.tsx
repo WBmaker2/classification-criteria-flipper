@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { BUTTONS, CRITERIA } from "../content/classification-data";
 import { appReducer } from "../state/app-reducer";
 import { initialAppState } from "../state/app-state";
@@ -21,6 +21,22 @@ export function ClassificationApp() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyTriggerRef = useRef<HTMLButtonElement>(null);
+  const previousPhase = useRef(`${state.phase}:${state.countGroupIndex}`);
+
+  useEffect(() => {
+    const phaseKey = `${state.phase}:${state.countGroupIndex}`;
+    if (previousPhase.current !== phaseKey) {
+      const frame = requestAnimationFrame(() => {
+        const heading = document.querySelector<HTMLElement>("[data-phase-heading]");
+        heading?.focus({ preventScroll: true });
+        if (typeof heading?.scrollIntoView === "function") {
+          heading.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+      });
+      previousPhase.current = phaseKey;
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [state.phase, state.countGroupIndex]);
 
   const closeHistory = () => {
     setHistoryOpen(false);
@@ -32,18 +48,18 @@ export function ClassificationApp() {
   const secondCriterion = state.secondCriterionId
     ? CRITERIA[state.secondCriterionId]
     : null;
-  const progress = state.phase === "start" || state.phase === "choose-first"
+  const progress = state.phase === "start" || state.phase === "choose-first" || state.phase === "sort-first" || state.phase === "count-first"
     ? 0
-    : state.phase.includes("first") || state.phase === "choose-second"
+    : state.phase === "choose-second" || state.phase === "sort-second" || state.phase === "count-second"
       ? 1
-      : state.phase.includes("second")
+      : state.phase === "compare"
         ? 2
         : 3;
 
   return (
     <main className="app-shell">
       <header className="app-header">
-        <a href="#activity" className="brand" aria-label="분류 기준 뒤집개 처음으로">
+        <a href="#activity" className="brand" aria-label="분류 기준 뒤집개 활동으로 이동">
           <span className="brand-mark" aria-hidden="true">↻</span>
           <span>분류 기준 뒤집개</span>
         </a>
@@ -61,7 +77,7 @@ export function ClassificationApp() {
         {state.phase === "start" ? (
           <section className="start-stage" aria-labelledby="start-heading">
             <div className="start-copy">
-              <h1 id="start-heading">단추는 그대로, 보는 기준만 뒤집어요!</h1>
+              <h1 id="start-heading" data-phase-heading tabIndex={-1}>단추는 그대로, 보는 기준만 뒤집어요!</h1>
               <span>
                 같은 단추 여섯 개를 두 가지 기준으로 직접 나누고, 무리가 어떻게 달라지는지 찾아봐요.
               </span>
@@ -95,6 +111,7 @@ export function ClassificationApp() {
             onSelect={(objectId) => dispatch({ type: "SELECT_OBJECT", objectId })}
             onPlace={(groupId) => dispatch({ type: "PLACE_OBJECT", groupId })}
             onSubmit={() => dispatch({ type: "SUBMIT_SORT" })}
+            feedback={state.feedback}
           />
         ) : null}
         {state.phase === "sort-second" && secondCriterion ? (
@@ -106,6 +123,7 @@ export function ClassificationApp() {
             onSelect={(objectId) => dispatch({ type: "SELECT_OBJECT", objectId })}
             onPlace={(groupId) => dispatch({ type: "PLACE_OBJECT", groupId })}
             onSubmit={() => dispatch({ type: "SUBMIT_SORT" })}
+            feedback={state.feedback}
           />
         ) : null}
 
@@ -142,7 +160,7 @@ export function ClassificationApp() {
           <section className="result-stage" aria-labelledby="result-heading">
             <div className="section-heading">
               <p>결과 말하기</p>
-              <h2 id="result-heading">어떤 분류 비밀을 찾았나요?</h2>
+              <h2 id="result-heading" data-phase-heading tabIndex={-1}>어떤 분류 비밀을 찾았나요?</h2>
               <span>두 분류판과 단추 한 개를 떠올리며 골라 보세요.</span>
             </div>
             <div className="conclusion-choices">
@@ -156,6 +174,9 @@ export function ClassificationApp() {
                 </button>
               ))}
             </div>
+            <button type="button" className="secondary-action" onClick={() => dispatch({ type: "BACK_TO_COMPARE" })}>
+              비교판으로 돌아가기
+            </button>
           </section>
         ) : null}
 
@@ -163,29 +184,34 @@ export function ClassificationApp() {
           <section className="summary-stage" aria-labelledby="summary-heading">
             <div className="summary-symbol" aria-hidden="true">↻</div>
             <p>활동 마침</p>
-            <h2 id="summary-heading">내가 알아낸 분류 비밀</h2>
+            <h2 id="summary-heading" data-phase-heading tabIndex={-1}>내가 알아낸 분류 비밀</h2>
             <div className="summary-sentences">
               <span>첫 기준은 <strong>{firstCriterion.label}</strong>이었어요.</span>
               <span>뒤집은 기준은 <strong>{secondCriterion.label}</strong>이었어요.</span>
               <span><strong>기준이 바뀌면 같은 사물도 다른 무리에 들어갈 수 있어요.</strong></span>
             </div>
+            <p className="next-action">생활 속에서 장난감이나 양말을 다른 기준으로 나눠 보세요.</p>
             <button type="button" className="primary-action" onClick={() => dispatch({ type: "RESET" })}>
               처음부터 다시 하기
             </button>
           </section>
         ) : null}
 
-        {state.phase !== "start" && state.feedback ? (
+      {state.phase !== "start" && !state.phase.startsWith("sort-") && state.feedback ? (
           <p className="live-feedback" role="status" aria-live="polite">{state.feedback}</p>
         ) : null}
       </div>
 
       <nav className="progress-dots" aria-label="활동 진행">
-        {["첫 기준", "둘째 기준", "비교"].map((label, index) => (
-          <span key={label} className={progress > index ? "is-active" : ""}>
-            <i aria-hidden="true">{progress > index ? "✓" : index + 1}</i>{label}
+        {["첫 기준", "둘째 기준", "비교"].map((label, index) => {
+          const complete = progress > index;
+          const current = progress === index;
+          return (
+          <span key={label} className={complete ? "is-complete" : current ? "is-current" : ""} aria-current={current ? "step" : undefined}>
+            <i aria-hidden="true">{complete ? "✓" : index + 1}</i>{label}{current ? " (하는 중)" : ""}
           </span>
-        ))}
+          );
+        })}
       </nav>
 
       <UpdateHistoryDialog open={historyOpen} onClose={closeHistory} />

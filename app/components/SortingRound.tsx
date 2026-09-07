@@ -10,6 +10,7 @@ interface SortingRoundProps {
   onSelect: (objectId: string) => void;
   onPlace: (groupId: string) => void;
   onSubmit: () => void;
+  feedback?: string;
 }
 
 export function SortingRound({
@@ -20,6 +21,7 @@ export function SortingRound({
   onSelect,
   onPlace,
   onSubmit,
+  feedback,
 }: SortingRoundProps) {
   const placedByObject = new Map(placements.map((item) => [item.objectId, item.groupId]));
   const complete = placements.length === BUTTONS.length;
@@ -27,9 +29,11 @@ export function SortingRound({
     <section className="sorting-stage" aria-labelledby="sorting-heading">
       <div className="lens-heading">
         <p>{roundLabel}</p>
-        <h2 id="sorting-heading">지금은 {criterion.label}을 보고 나눠요.</h2>
-        <span>{criterion.question}</span>
+        <h2 id="sorting-heading" data-phase-heading tabIndex={-1}>지금은 {criterion.label}을 보고 나눠요.</h2>
+        <span>{criterion.question} <b className="term-help">기준: 무엇을 보고 무리를 나눌지 정하는 방법</b></span>
+        <p className="round-instruction">단추를 하나 고른 뒤, 맞는 무리의 <b>여기에 놓기</b>를 눌러요.</p>
       </div>
+      {feedback ? <p className="round-feedback" role="status" aria-live="polite">{feedback}</p> : null}
       <div className="object-shelf" aria-label="같은 단추 여섯 개">
         {BUTTONS.map((button) => (
           <ButtonToken

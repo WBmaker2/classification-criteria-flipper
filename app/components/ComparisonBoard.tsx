@@ -80,7 +80,7 @@ export function ComparisonBoard({
     <section className="comparison-stage" aria-labelledby="comparison-heading">
       <div className="section-heading">
         <p>비교</p>
-        <h2 id="comparison-heading">두 기준을 나란히 비교해요</h2>
+        <h2 id="comparison-heading" data-phase-heading tabIndex={-1}>두 기준을 나란히 비교해요</h2>
         <span>{buildComparisonSummary(comparison)}</span>
       </div>
       <div className="comparison-summary" aria-label="비교하는 기준">

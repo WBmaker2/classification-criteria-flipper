@@ -25,8 +25,8 @@ export function CountRound({
     <section className="count-stage" aria-labelledby="count-heading">
       <div className="section-heading">
         <p>{criterion.label} 기준 개수 세기</p>
-        <h2 id="count-heading">{group.label} 무리는 몇 개인가요?</h2>
-        <span>눈으로만 보지 말고, 단추를 하나씩 짚어 보세요.</span>
+      <h2 id="count-heading" data-phase-heading tabIndex={-1}>{group.label} 무리는 몇 개인가요?</h2>
+      <span>무리: 같은 기준으로 모아 놓은 단추들이에요. 단추를 하나씩 짚어 보세요.</span>
       </div>
       <div className="counting-tray" aria-label={`${group.label} 무리의 단추`}>
         {buttons.map((button, index) => (

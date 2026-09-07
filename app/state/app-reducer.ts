@@ -47,12 +47,17 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       }
       return state;
     }
-    case "SELECT_OBJECT":
-      return {
-        ...state,
-        selectedObjectId: action.objectId,
-        feedback: `${CRITERIA[currentCriterionId(state)!].prompt} 아래 무리를 골라 보세요.`,
-      };
+    case "SELECT_OBJECT": {
+      const criterionId = currentCriterionId(state);
+      const button = BUTTONS.find((item) => item.id === action.objectId);
+      return criterionId && button
+        ? {
+            ...state,
+            selectedObjectId: action.objectId,
+            feedback: `${button.label}를 골랐어요. ${CRITERIA[criterionId].prompt} 아래 무리를 골라 보세요.`,
+          }
+        : state;
+    }
     case "PLACE_OBJECT": {
       const criterionId = currentCriterionId(state);
       const button = BUTTONS.find((item) => item.id === state.selectedObjectId);
@@ -74,7 +79,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ...state,
         placements: nextPlacements,
         selectedObjectId: null,
-        feedback: `${button.label}을 ${expectedGroup.label} 무리에 놓았어요.`,
+        feedback: `${button.label}를 ${expectedGroup.label} 무리에 놓았어요.`,
       };
     }
     case "SUBMIT_SORT":
@@ -134,6 +139,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, focusedObjectId: action.objectId, feedback: "" };
     case "OPEN_RESULT":
       return { ...state, phase: "result", feedback: "알맞은 결론을 골라 보세요." };
+    case "BACK_TO_COMPARE":
+      return state.firstSnapshot && state.secondSnapshot
+        ? { ...state, phase: "compare", feedback: "두 분류판을 다시 살펴보고 단추를 골라 보세요." }
+        : state;
     case "ANSWER_CONCLUSION":
       return action.correct
         ? { ...state, phase: "summary", feedback: "" }

@@ -11,13 +11,15 @@
 @media (max-width: 540px) {
   body { font-size: 16px; }
   .app-shell { padding: 13px 12px 28px; }
-  .brand { font-size: .92rem; }
+  .app-header { gap: 8px; }
+  .brand { min-width: 0; flex: 1 1 auto; font-size: .92rem; }
+  .brand > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .brand-mark { width: 34px; height: 34px; }
-  .history-button { padding-inline: 10px; font-size: .75rem; }
+  .history-button { flex: 0 0 auto; padding-inline: 8px; font-size: .75rem; white-space: nowrap; }
   .activity-card { min-height: 570px; padding: 24px 14px; border-radius: 20px; }
   .start-stage { gap: 24px; }
   .start-copy h1 { font-size: 2.35rem; }
-  .start-buttons, .object-shelf { grid-template-columns: repeat(2, 1fr); gap: 12px 5px; }
+  .start-buttons, .object-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 5px; }
   .start-buttons { padding: 24px 10px; }
   .button-token-action { min-height: 108px; }
   .button-token { width: 68px; height: 68px; }
@@ -25,7 +27,8 @@
   .criterion-card { min-height: 170px; padding: 16px 10px; }
   .criterion-card strong { font-size: 1.25rem; }
   .criterion-mark { min-height: 56px; font-size: .9rem; }
-  .group-mat, .group-mat:has(.group-tray:nth-child(2):last-child) { grid-template-columns: 1fr; }
+  .group-mat, .group-mat:has(.group-tray:nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); }
+  .object-shelf { padding: 14px 8px; gap: 10px 2px; }
   .group-tray { min-height: 155px; }
   .counting-tray { padding: 22px 10px; }
   .number-choices { gap: 7px; }
@@ -41,4 +44,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-action:not(:disabled), .group-action:not(:disabled) { animation: none; box-shadow: 0 0 0 4px rgb(242 193 78 / 45%), 0 6px 0 var(--action-shadow); }
 }
