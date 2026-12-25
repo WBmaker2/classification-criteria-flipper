@@ -15,7 +15,7 @@
 ### 확인 자료
 
 - 기존 웹앱 비교: [`docs/vibehong-webapp-catalog.md`](../../vibehong-webapp-catalog.md), 2026-07-11 수집본
-- 직접 비교 대상: 별도 저장소 `/Users/kimhongnyeon/Dev/codex/ai-data-quality-inspector`의 현재 화면, 상태 단계, 정적 데이터, 판정 흐름
+- 직접 비교 대상: 별도 저장소 `~/Dev/codex/ai-data-quality-inspector`의 현재 화면, 상태 단계, 정적 데이터, 판정 흐름
 - 성취기준 원문: `★(초)2022개정교육과정교과별성취수준(1~2학년군).pdf`
 - 관련 성취기준은 PDF 뷰어 38쪽·문서 인쇄 34쪽, 영역별 성취수준은 PDF 뷰어 42쪽·문서 인쇄 38쪽에서 텍스트와 렌더링 화면을 함께 확인했습니다.
 - 앞선 대화에서 확정한 원칙인 `가장 빠른 정적 MVP`, `기존 앱과 중복 금지`, `드래그가 없어도 완주 가능`, `구현 계획만 작성`을 유지합니다.
@@ -422,7 +422,7 @@ type AppPhase =
 향후 구현 요청이 있을 때만 다음 별도 저장소를 생성합니다.
 
 ```text
-/Users/kimhongnyeon/Dev/codex/classification-criteria-flipper/
+~/Dev/codex/classification-criteria-flipper/
 ├── src/
 │   ├── app/
 │   │   ├── App.tsx
